@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.log
+*.bin
+*.xml
+*.png
+chrome_dom_profile/
+.DS_Store

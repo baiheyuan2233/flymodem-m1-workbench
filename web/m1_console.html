@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞猫 M1 控制台</title>
+<style>
+:root{
+  --ink:#172033; --muted:#667085; --line:#e4e9f2; --card:#ffffff; --bg:#f2f6fb;
+  --green:#0f9d70; --green-soft:#e9fbf3; --orange:#d97706; --orange-soft:#fff6e5;
+  --blue:#2563eb; --blue-soft:#edf3ff; --red:#dc2626; --red-soft:#fff0f0; --gray:#64748b; --gray-soft:#f3f5f8;
+  --radius:18px; --shadow:0 10px 30px rgba(23,32,51,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background:var(--bg);
+  background-image:radial-gradient(900px 500px at 8% -5%, #d9f4ec 0, transparent 60%), radial-gradient(800px 500px at 100% 0%, #dce8ff 0, transparent 55%);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  font-size:15px; line-height:1.65;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:26px 20px 50px}
+a{color:var(--blue)}
+.top{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+.brand{display:flex; align-items:center; gap:13px}
+.logo{width:48px; height:48px; border-radius:15px; background:linear-gradient(135deg,#1a9e7a,#1d6fe0); display:flex; align-items:center; justify-content:center; font-size:26px; box-shadow:0 6px 16px rgba(29,111,224,.22)}
+.brand h1{font-size:22px; margin:0; letter-spacing:.3px}
+.brand p{margin:2px 0 0; color:var(--muted); font-size:12.5px}
+.top-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.clock{color:var(--muted); font-size:12.5px; font-variant-numeric:tabular-nums}
+.btn{border:1px solid transparent; border-radius:12px; cursor:pointer; font:inherit; font-weight:600; padding:10px 16px; transition:.16s transform,.16s box-shadow,.16s background; white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.btn.primary{background:linear-gradient(135deg,#0f9d70,#0b8360); color:#fff; box-shadow:0 8px 18px rgba(15,157,112,.22)}
+.btn.blue{background:linear-gradient(135deg,#2e6edc,#1f55ba); color:#fff; box-shadow:0 8px 18px rgba(46,110,220,.2)}
+.btn.soft{background:#fff; border-color:var(--line); color:var(--ink)}
+.btn.soft:hover{background:#f8fafc}
+.btn.ghost{background:transparent; border-color:var(--line); color:var(--muted); padding:8px 12px; font-size:13px}
+.btn.big{font-size:17px; padding:15px 24px; border-radius:15px}
+.btn.small{font-size:12.5px; padding:7px 12px; border-radius:10px}
+.card{background:var(--card); border:1px solid rgba(228,233,242,.9); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 22px}
+.card h2{font-size:16px; margin:0 0 10px}
+.banner{display:none; margin-bottom:14px; background:#fff4e6; border:1px solid #ffd8a8; color:#8a4b02; border-radius:13px; padding:11px 15px; font-size:13.5px}
+.banner.show{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.banner button{margin-left:auto}
+.hero{display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:22px 24px; transition:.25s; background:var(--card)}
+.hero.k-ok{background:linear-gradient(120deg,#f0fdf8,#ffffff 70%); border-color:#bdeedb}
+.hero.k-warn{background:linear-gradient(120deg,#fffaf0,#ffffff 70%); border-color:#fde6b8}
+.hero.k-info{background:linear-gradient(120deg,#f2f7ff,#ffffff 70%); border-color:#caddff}
+.hero.k-busy{background:linear-gradient(120deg,#f3f5ff,#ffffff 70%); border-color:#cfd8ff}
+.hero.k-gray{background:linear-gradient(120deg,#f7f8fb,#ffffff 70%); border-color:#e2e6ef}
+.hero-left{flex:1; min-width:280px}
+.state-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.dot{width:12px; height:12px; border-radius:50%; background:var(--gray); box-shadow:0 0 0 4px rgba(100,116,139,.12)}
+.k-ok .dot{background:#10b981; box-shadow:0 0 0 4px rgba(16,185,129,.15); animation:pulse 2s infinite}
+.k-warn .dot{background:#f59e0b; box-shadow:0 0 0 4px rgba(245,158,11,.15)}
+.k-info .dot{background:#3b82f6; box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+.k-busy .dot{background:#6366f1; box-shadow:0 0 0 4px rgba(99,102,241,.15); animation:pulse 1.2s infinite}
+.k-gray .dot{background:#94a3b8; box-shadow:0 0 0 4px rgba(148,163,184,.15)}
+@keyframes pulse{0%,100%{transform:scale(1); opacity:1}50%{transform:scale(.82); opacity:.65}}
+.state-label{font-size:25px; font-weight:800; letter-spacing:.3px}
+.badge{font-size:11.5px; font-weight:700; border-radius:99px; padding:3px 9px; background:var(--gray-soft); color:var(--muted)}
+.badge.ok{background:var(--green-soft); color:#087a56}
+.badge.warn{background:var(--orange-soft); color:#a15c00}
+.badge.info{background:var(--blue-soft); color:#1d4ed8}
+.badge.busy{background:#eef2ff; color:#4f46e5}
+.tip{margin:9px 0 2px; color:#3b475c; font-size:14.5px}
+.subline{margin-top:8px; color:var(--muted); font-size:12.5px}
+.hero-actions{display:flex; flex-direction:column; gap:9px; min-width:190px; align-items:stretch}
+.stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 18px}
+.stat{background:#fff; border:1px solid rgba(228,233,242,.95); border-radius:15px; padding:13px 15px; box-shadow:0 4px 14px rgba(23,32,51,.03); min-width:0}
+.stat .lbl{color:var(--muted); font-size:11.5px; letter-spacing:.3px; margin-bottom:3px}
+.stat .val{font-size:15.5px; font-weight:700; overflow-wrap:anywhere}
+.stat .val.mono{font-variant-numeric:tabular-nums; letter-spacing:.2px}
+.stat .hint{font-size:11px; color:var(--muted); margin-top:2px}
+.pill{display:inline-block; border-radius:8px; padding:2px 7px; font-size:12px; font-weight:700; margin-right:4px; background:var(--gray-soft); color:#334155}
+.pill.good{background:var(--green-soft); color:#087a56}
+.pill.bad{background:var(--orange-soft); color:#a15c00}
+.pill.blue{background:var(--blue-soft); color:#1d4ed8}
+.scenario h2{display:flex; align-items:center; gap:8px}
+.scenarios{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:8px}
+.sc{border:1px solid var(--line); border-radius:15px; padding:14px 15px; background:linear-gradient(180deg,#fff,#fbfdff); display:flex; flex-direction:column; gap:8px}
+.sc h3{font-size:14.5px; margin:0; display:flex; gap:7px; align-items:flex-start}
+.sc p{margin:0; font-size:12.8px; color:#4b576b; flex:1}
+.sc .btn{align-self:flex-start; margin-top:2px}
+.sc .ico{font-size:17px; line-height:1.3}
+.grid2{display:grid; grid-template-columns:1.15fr .85fr; gap:14px; margin-top:14px}
+.log{background:#0f172a; color:#dbe7ff; border-radius:13px; padding:13px 14px; height:310px; overflow:auto; font-family:"Cascadia Code","Consolas","SFMono-Regular",monospace; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; margin:0}
+.logstatus{display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12.5px; color:var(--muted); flex-wrap:wrap}
+.progress{height:4px; background:#e8edf5; border-radius:99px; overflow:hidden; margin:8px 0 0; display:none}
+.progress.show{display:block}
+.progress>i{display:block; height:100%; width:35%; background:linear-gradient(90deg,#34d399,#60a5fa); border-radius:99px; animation:slide 1.3s linear infinite}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
+.tips ul{margin:6px 0 0; padding-left:19px}
+.tips li{margin:5px 0; font-size:12.9px; color:#455267}
+.tabs{margin-top:14px}
+.tabbar{display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap}
+.tab{border:0; background:transparent; padding:10px 14px; border-radius:10px 10px 0 0; cursor:pointer; font:inherit; font-weight:700; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px}
+.tab.active{color:#0b7a5c; border-bottom-color:#0f9d70; background:#f4fdf9}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.story{font-size:14.2px; line-height:1.9; color:#2c374b}
+.story h2{font-size:19px; margin:6px 0 12px}
+.story h3{font-size:16px; margin:22px 0 8px; color:#12324e}
+.story p{margin:8px 0}
+.story blockquote{margin:12px 0; padding:8px 14px; border-left:3px solid #78d7be; background:#f4fdf9; color:#2f5b52; border-radius:0 9px 9px 0; font-size:13.5px}
+.story code{background:#eef3fa; padding:1px 5px; border-radius:5px; font-size:12.5px}
+.story ul{padding-left:22px}
+.story .kw{font-weight:800; color:#0b7a5c}
+.story .box{background:#f7faff; border:1px dashed #cbdcf7; border-radius:12px; padding:10px 14px; margin:12px 0}
+.help table{border-collapse:collapse; width:100%; font-size:13px; margin:8px 0 12px}
+.help td,.help th{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+.help th{background:#f7f9fc; font-weight:700; white-space:nowrap}
+.help code{background:#eef3fa; padding:1px 5px; border-radius:5px; font-size:12.3px}
+.help h3{font-size:15.5px; margin:18px 0 6px}
+.foot{margin-top:20px; color:var(--muted); font-size:12px; text-align:center; line-height:1.8}
+#toast{position:fixed; left:50%; bottom:25px; transform:translate(-50%,16px); background:#172033; color:#fff; padding:10px 16px; border-radius:12px; opacity:0; transition:.25s; pointer-events:none; z-index:50; font-size:13.5px; max-width:88vw}
+#toast.show{opacity:.96; transform:translate(-50%,0)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.scenarios{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{padding:16px 12px 36px}.scenarios{grid-template-columns:1fr}.state-label{font-size:21px}.stat .val{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📶</div>
+      <div>
+        <h1>飞猫 M1 控制台</h1>
+        <p>自备卡解锁 · 状态面板 · 一键修复</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="clock" class="clock"></span>
+      <button id="btn-refresh" class="btn ghost">↻ 刷新状态</button>
+    </div>
+  </header>
+
+  <div id="backend-banner" class="banner">
+    <span>⚠️ <b>连不上本地后台</b>（127.0.0.1:8799）。请双击桌面上的「启动飞猫M1控制台.cmd」，或确认开机自启是否正常；然后点重试。</span>
+    <button class="btn small soft" id="btn-retry">重试连接</button>
+  </div>
+
+  <section id="hero" class="card hero k-gray">
+    <div class="hero-left">
+      <div class="state-row">
+        <span id="state-dot" class="dot"></span>
+        <span id="state-label" class="state-label">正在读取状态…</span>
+        <span id="state-badge" class="badge">连接中</span>
+      </div>
+      <p id="state-tip" class="tip">正在连接本地控制台后台…</p>
+      <div class="progress" id="progress"><i></i></div>
+      <div id="state-sub" class="subline">—</div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn primary big" data-act="smart_fix" data-confirm="将自动判断当前状态并修复；必要时会重启 M1（约 1 分钟）。确定继续？">⚡ 一键智能修复</button>
+      <button class="btn soft" id="btn-watch">自动守护：--</button>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="lbl">本次在线 / 运行时长</div><div class="val mono" id="st-run">—</div><div class="hint" id="st-run-hint">—</div></div>
+    <div class="stat"><div class="lbl">网络状态</div><div class="val" id="st-net">—</div><div class="hint" id="st-net-hint">—</div></div>
+    <div class="stat"><div class="lbl">IPv4 地址</div><div class="val mono" id="st-ip">—</div><div class="hint" id="st-ip-hint">—</div></div>
+    <div class="stat"><div class="lbl">AT 维护通道</div><div class="val mono" id="st-at">—</div><div class="hint" id="st-at-hint">—</div></div>
+    <div class="stat"><div class="lbl">卡类型检查（fly）</div><div class="val" id="st-card">—</div><div class="hint" id="st-card-hint">—</div></div>
+    <div class="stat"><div class="lbl">支持运营商（op）</div><div class="val mono" id="st-op">—</div><div class="hint" id="st-op-hint">—</div></div>
+    <div class="stat"><div class="lbl">信号</div><div class="val" id="st-signal">—</div><div class="hint" id="st-signal-hint">—</div></div>
+    <div class="stat"><div class="lbl">自动守护</div><div class="val" id="st-watch">—</div><div class="hint" id="st-watch-hint">—</div></div>
+  </section>
+
+  <section class="card scenario">
+    <h2>🧭 遇到哪种情况？点对应的按钮</h2>
+    <div class="scenarios">
+      <div class="sc">
+        <h3><span class="ico">🔄</span>刚重启 / 断电过，没网</h3>
+        <p>正常启动后，机器里的 <code>fm_card_check</code> 又把射频切掉了。走完整流程会自动重启一次并解锁，约 1 分钟。</p>
+        <button class="btn primary small" data-act="smart_fix" data-confirm="将自动判断当前状态并修复；必要时会重启 M1（约 1 分钟）。确定继续？">⚡ 一键智能修复</button>
+      </div>
+      <div class="sc">
+        <h3><span class="ico">🧰</span>卡在工厂模式，Web 能开但没网</h3>
+        <p>这次已经跳过检查员，但射频还没开。点快速收尾：<code>AT*PROD=0</code> → <code>AT+CFUN=1</code>，约 10 秒出网，不重启。</p>
+        <button class="btn blue small" data-act="quick_finish" data-confirm="将发送 AT*PROD=0 和 AT+CFUN=1（不会重启）。确定继续？">🧰 快速收尾</button>
+      </div>
+      <div class="sc">
+        <h3><span class="ico">📡</span>已解锁，但突然断网 / 掉线</h3>
+        <p>只重新发 <code>AT+CFUN=1</code> 拉起射频并等 IP；适合“之前已经解锁过、刚才只是网络掉了”的场景。</p>
+        <button class="btn soft small" data-act="radio_on" data-confirm="将只发送 AT+CFUN=1（不会重启）。确定继续？">📡 只拉起射频 CFUN=1</button>
+      </div>
+      <div class="sc">
+        <h3><span class="ico">🧪</span>状态正常，但打不开网页</h3>
+        <p>做一次流量自检：强制从 M1 的 RNDIS 网卡出去访问百度，返回 HTTP 200 才算真的通。本机若开着 Mihomo，普通网页不一定走 M1。</p>
+        <button class="btn soft small" data-act="data_check" data-confirm="">🧪 数据自检（经 M1）</button>
+      </div>
+      <div class="sc">
+        <h3><span class="ico">🧨</span>状态乱了 / 怎么点都不对</h3>
+        <p>强制走一遍最完整的解锁流程：<code>AT*PROD=1</code> → 重启 → <code>AT*PROD=0</code> → <code>AT+CFUN=1</code>；会重启一次。</p>
+        <button class="btn soft small" data-act="full_unlock" data-confirm="将强制走完整解锁流程，会重启 M1 一次（约 1 分钟）。确定继续？">🧨 强制完整解锁</button>
+      </div>
+      <div class="sc">
+        <h3><span class="ico">🔌</span>想重新启动 M1（不用解锁）</h3>
+        <p>只发 <code>AT+RESET</code> 重启。注意：如果自动守护是开启的，重启后它仍会自动把设备修好。</p>
+        <button class="btn soft small" data-act="reboot_only" data-confirm="将只重启 M1（AT+RESET）。如果自动守护开着，重启后会自动修复。确定继续？">🔌 只重启设备</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>📜 操作日志</h2>
+      <div class="logstatus"><span id="job-title">暂无操作</span><span id="job-state" class="badge">空闲</span></div>
+      <pre id="log" class="log">点击上方按钮后，这里会实时显示每一步 AT 命令和结果。</pre>
+    </div>
+    <div class="card tips">
+      <h2>💡 小提示</h2>
+      <ul>
+        <li><b>自动守护</b>：控制台后台常驻，每几秒检查一次。M1 重启/断电重新上线后会自动执行「一键智能修复」。默认开启。</li>
+        <li><b>不要重复操作</b>：有操作进行中时，等日志显示结束（通常 ≤ 1 分钟）；不要同时再开 <code>m1_enable.cmd</code> 或 <code>m1_watch.cmd</code>。</li>
+        <li><b>每次重启都要重做</b>：这是“当次启动跳过检查员”，不是永久刷机。自动守护或本页面按钮会代劳。</li>
+        <li><b>PC 普通流量</b>：本机开着 Mihomo 时，普通浏览器/下载会走 Mihomo，不是 M1；页面里的「数据自检」是强制经 M1 的测试。</li>
+        <li><b>手机</b>：连 <code>Flymodem4676</code>（密码 <code>WWW111915www</code>）后可直接用 M1 的网络；8090 的 WiFi 入口也已验证开放。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card tabs">
+    <div class="tabbar">
+      <button class="tab active" data-tab="story">📖 白话版破解历程</button>
+      <button class="tab" data-tab="help">🧯 使用说明 &amp; 排错</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-story">
+      <div class="story">
+        <h2>飞猫 M1 用自己手机卡上网：从头到尾的大白话</h2>
+        <p><b>一句话版本：</b>机器里有个“卡类型检查员”，它不是看你的移动卡能不能上网，而是只看它是不是“飞猫系”的卡；不是的话，就在开机十几秒后把射频关掉。我们最后没有去骗它，而是用机器自带的“工厂维修模式”，让它在<b>这一次开机时干脆不来上班</b>；开机结束后再退出工厂模式、手动把射频打开，自备卡就稳定上网了。</p>
+
+        <h3>1. 一开始以为是“云端锁卡”</h3>
+        <p>这类随身 WiFi 是“卖设备 + 卖云套餐”。你的中国移动实体卡插进去，能识别、能短暂注册、也能拿到 IP，但十几秒后就断。最开始我们顺着“云控”查：固件里有 MQTT 云端、<code>sim_lock_state</code>（云端锁卡状态）、<code>IMSILIST.bin</code>（只放行某些 IMSI 的名单）、型号名等。</p>
+        <p>于是做了第一版“破云补丁”：把型号字符串 <code>M1</code> 改成 <code>M#</code>；把 <code>IMSILIST.bin</code> 的锁状态从 <code>'1'</code> 改成 <code>'0'</code>；重算校验；用 CH347 刷回去。结果：机器正常开机、网页版本显示 <code>M#</code>，但插自己的卡仍然被切网——说明云端和 IMSILIST 不是当前的“真凶”。</p>
+
+        <h3>2. 真凶：机身里的 <code>fm_card_check</code> 检查员</h3>
+        <p>把 8MB 固件解压、反汇编后，找到一段叫 <code>fm_card_check</code> 的代码（运行时地址 <code>0x0659C6F8</code>）。开机主流程 phase3 会创建它；它睡 2 秒后，反复给 SIM 发一条<b>飞猫私有查询</b>：<code>AT+CSIM=10,0B5AFA0005</code>，只看返回数据的前 4 个十六进制字符：</p>
+        <ul>
+          <li><code>464D</code>（ASCII “FM”）、<code>5A59</code>（“ZY”）、<code>444A</code>（“DJ”）→ 算合格；</li>
+          <li>其它（普通移动/联通/电信卡自然不是）→ 判 <code>type=2</code>（不合规）。</li>
+        </ul>
+        <p>不合规时它打印 <code>[boss] invalid SIM card, entering flight mode.</code>，然后发 <b><code>AT+CFUN=0</code></b>（飞行模式）。这完美解释了：开机后其实已经自动驻网、拨号、拿到 IP，然后十几秒后网络突然消失，<code>fm_get_fly_card</code> 从 <code>0</code> 变成 <code>error</code>。真正的锁不在云端，在机身里。</p>
+
+        <h3>3. 纯 Web 路线的失败</h3>
+        <p>我们试过 Web 的断开/连接、手动 APN、切运营商、锁频段、自动选网、搜索网络、<code>version_flag</code> 重启等按钮，全都没法在被切网后把 <code>AT+CFUN=1</code> 重新拉起来；还试过用大量并发请求去“占住 AT 通道”，让检查员的查询超时——一度把连接从 ~17 秒延到 ~31 秒，但后来发现那只是开机拨号占用 AT 的自然波动，无法稳定。Web 是给普通用户用的，没有维修权限。</p>
+
+        <h3>4. 当时考虑过的另外几条路</h3>
+        <ul>
+          <li><b>SIM 侧“中间人”</b>：在 SIM 卡座和移动卡之间加单片机，拦截那条私有查询并伪造回 <code>FM200</code>，其它通信透传。技术可行，但要买卡座/转接板、调 1.8V/3V 电平和 ISO7816 时序。</li>
+          <li><b>接 UART / CH347</b>：板子背面的 TX/RX 是 1.8V，CH347 的 3.3V 不能直连；还在看 1.8V 转换器。</li>
+          <li><b>刷固件 / 绕签名</b>：BootROM → TIMH RSA → TIM1/TIM2 → OSLO SHA-256 的完整签名链，直接改代码过不了；漏洞研究是“数周级”。</li>
+        </ul>
+
+        <h3>5. 转机：TCP 8090 是一个被忽略的“网络 AT”后门</h3>
+        <p>上网搜到玩“某猫 m1/m2/m8/u9”的社区帖子：这些 ASR 机器传统的 USB AT 串口被阉割了，但 <b>TCP 8090 端口一直开着</b>，是“网络 AT”。于是连 <code>192.168.0.1:8090</code> 发 <code>AT</code>，它回了 <code>OK</code>！<code>ATI</code> → <code>ASR, Inc.</code>，<code>AT+CGMR</code> → <code>"6.0.7_20260415"</code>，<code>AT+CGSN</code> → IMEI，<code>AT*PROD?</code> → <code>*PROD: 0</code>，<code>AT+CFUN?</code> → <code>+CFUN: 0</code>。<b>不用拆机、不用 UART、不用买任何硬件，电脑已经拿到了完整的 AT 维修通道。</b>（Telnet 乱码是因为 Telnet 先发协商字节，被 AT 服务器当命令了。）</p>
+
+        <h3>6. 找到“工厂模式”开关，并纠正一个旧误判</h3>
+        <p>之前把 <code>0x06B4B778</code> 当成“UART boot 标志”，这次重新对照代码发现它其实是 <b><code>production_mode_flag</code>（工厂模式标志）</b>：<code>AT*PROD=1</code> 会把 Flash 的 FBF <code>Prod_Flag</code> 写成 1，同时把内存 <code>0x06B4B778</code> 置 1；开机初始化（<code>initATCmdSvrPhase1</code>）会把 Flash 里的标志读进这个内存字节；主流程 phase3 在创建检查员之前会看它（<code>0x06599B6E: bl 0x64A3E1E</code>）——如果非 0，就跳过创建 <code>fm_card_check</code>。</p>
+        <p><b>用工厂模式启动，就像给系统戴了一张“维修工牌”，phase3 看到工牌就不叫检查员来查你的卡了。</b>不是让判断失效，而是这次开机它压根不存在。</p>
+
+        <h3>7. 踩坑：工厂模式启动后为什么还是没网？</h3>
+        <p>第一次 <code>AT*PROD=1</code> + <code>AT+RESET</code> 后，Web 正常、8090 正常、<code>*PROD: 1</code>，但 <code>+CFUN: 0</code>；直接发 <code>AT+CFUN=1</code> 回 <code>OK</code>，再查还是 <code>0</code>，一直没有 IP——工厂模式启动时正常射频/联网流程被压住了。</p>
+        <p>关键点：检查员只在开机 phase3 那一刻被决定要不要创建，开机完成后改标志不会重跑 phase3，也不会补建线程。所以正确顺序是：<b>① 工厂模式启动（跳过检查员）→ ② 运行期 <code>AT*PROD=0</code> 退出工厂模式（检查员不回来）→ ③ <code>AT+CFUN=1</code> 打开射频，自动驻网拨号</b>。第一轮实测拿到 <code>10.156.79.139</code>，稳定超过 5 分钟；PC 经 M1 访问百度 <code>HTTP 200</code>。而正常启动时只发 <code>AT+CFUN=1</code> 拿到的 <code>10.145.152.229</code> 约 20 秒后就被切了——正好证明检查员这次真的没来。</p>
+
+        <h3>8. 做成自动化</h3>
+        <p>手动流程稳定后，我们把它写成了脚本：<code>m1_enable.py</code> 一键走完整周期；<code>m1_watch.py</code> 常驻监测，M1 重启/断电上线后自动再解锁（已实测模拟重启后自动恢复）；<code>m1_data_check.py</code> 用强制网卡绑定证明流量真的走 M1；再往后就是你现在看到的这个桌面小控制台，所有常见情况都做成了按钮。</p>
+
+        <h3>9. 怎么理解这次成功</h3>
+        <div class="box">
+          <p>• 它有两把锁：云端/IMSILIST 是一把（我们最早看到的），但真正卡日常的是<b>本地卡类型检查员</b>；<br>
+          • 我们利用了两个维护入口的组合：<b>8090 网络 AT</b>（遥控器）+ <b>AT*PROD 工厂模式</b>（临时工牌）；<br>
+          • 没有改固件代码、没有再刷机、没有碰校准区；只改了一个工厂标志字节，而且解锁完成后就已清回 0；<br>
+          • 所以它<b>不是永久解锁</b>：每次重启/断电要重来一次（脚本或本控制台自动守护会代劳）。</p>
+        </div>
+
+        <h3>10. 补做的验证</h3>
+        <p><b>手机：</b>用 ADB 连上手机，切到 M1 的 <code>Flymodem4676</code>（密码由 <code>AT+WIFIINFO?</code> 读到：<code>WWW111915www</code>）。用静态 busybox 在手机上发 <code>nc 192.168.0.1 8090</code>，确认 <b>8090 在 WiFi 上也开放</b>（<code>AT*PROD?</code> → <code>*PROD: 0</code>，<code>AT+CFUN?</code> → <code>+CFUN: 1</code>）；关掉手机上的 Clash 后手机浏览器成功打开百度，<code>wget http://223.5.5.5/</code> 收到 HTTP 404，说明能到外网。<br>
+        <b>PC：</b>临时关闭 Clash Verge 的 TUN 后，IPv6 自动走 M1（地址 <code>2409:8934:ee4:175c:…</code>），但 IPv4 仍走以太网（接口跃点数 10 &lt; M1 RNDIS 的 55）。想让 PC 的 IPv4 也整体走 M1，需要管理员权限把 RNDIS 跃点数调低（如 5）或临时断开以太网；普通权限改不了（<code>Set-NetIPInterface</code> 被拒绝访问）。测试后已把 Mihomo TUN 完全恢复。<br>
+        <b>稳定性：</b>截至交付前 M1 这次连接已连续在线 25 分钟以上，期间还操作了手机、反复切网；没有看到云端 sim_lock_state 把卡再锁回来的迹象。更长时间记录留在 <code>artifacts/m1_soak.csv</code>（控制台每 10 秒写一条）。</p>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-help">
+      <div class="help">
+        <h3>按钮分别做什么</h3>
+        <table>
+          <tr><th>按钮</th><th>做什么</th><th>何时点</th></tr>
+          <tr><td><b>⚡ 一键智能修复</b></td><td>自动判断：已在线→不动；工厂模式待收尾→快速收尾；正常启动被切→完整解锁（会重启一次）</td><td>绝大多数情况，先点这个</td></tr>
+          <tr><td><b>🧰 快速收尾</b></td><td><code>AT*PROD=0</code> → <code>AT+CFUN=1</code>，等 IP，不重启</td><td>设备停在工厂模式（*PROD=1 / CFUN=0），或刚解锁后掉线</td></tr>
+          <tr><td><b>📡 只拉起射频</b></td><td>只发 <code>AT+CFUN=1</code></td><td>已经解锁过、prod=0，只是射频掉了</td></tr>
+          <tr><td><b>🧪 数据自检</b></td><td>强制从 M1 的 RNDIS 网卡访问百度，必须 HTTP 200</td><td>状态看着正常但不确定流量是否走 M1</td></tr>
+          <tr><td><b>🧨 强制完整解锁</b></td><td><code>AT*PROD=1</code> → <code>AT+RESET</code> → 等启动 → <code>AT*PROD=0</code> → <code>AT+CFUN=1</code> → 等 IP 并验证</td><td>其它按钮都失败、状态很乱时</td></tr>
+          <tr><td><b>🔌 只重启设备</b></td><td>只发 <code>AT+RESET</code>；如果自动守护开着，会随后自动修复</td><td>需要重启一遍机器时</td></tr>
+          <tr><td><b>自动守护：开/关</b></td><td>后台线程每几秒检查；发现不在线自动跑「一键智能修复」；同时每 10 秒写稳定性 CSV</td><td>想让它自己恢复就保持开启；手动排错时可临时关掉</td></tr>
+        </table>
+
+        <h3>排错顺序（最常用）</h3>
+        <ol>
+          <li><b>页面打不开/连不上后台：</b>双击桌面 <code>启动飞猫M1控制台.cmd</code>（它会启动后台并打开页面）；如果已开机自启，稍等几秒点重试。</li>
+          <li><b>显示“设备离线”：</b>检查 USB 数据线是否插好、M1 是否开机、RNDIS 网卡是否出现（之前是 192.168.0.100）；也可以看手机/其他程序是否占用。</li>
+          <li><b>显示“正常启动 · 被切网”：</b>点「一键智能修复」；约 1 分钟后刷新应为“已解锁 · 在线”。</li>
+          <li><b>显示“工厂模式 · 待收尾”：</b>点「快速收尾」，约 10 秒；不行就点「一键智能修复」。</li>
+          <li><b>显示“已解锁 · 在线”但手机/PC 上不了网：</b>先点「数据自检」。若自检通过，问题在 PC 的 Mihomo/代理或手机 VPN，不在 M1。</li>
+          <li><b>反复被切/反复掉线：</b>看操作日志；可暂时开启日志观察，或先用「强制完整解锁」。长期记录看 <code>D:\AI_Workspace\飞猫m1\artifacts\m1_soak.csv</code>。</li>
+        </ol>
+
+        <h3>重要说明</h3>
+        <ul>
+          <li>本工具只用于你本人合法拥有的设备与自备 SIM 的互通研究；不要用于盗用他人流量或绕过运营商计费。</li>
+          <li>解锁是“当次启动有效”：脚本结束时 Flash 里的工厂标志已清回 0。每次重启/断电后重跑即可（自动守护会代劳）。</li>
+          <li>不要在自动守护运行时再同时手动跑 <code>m1_enable.cmd</code> 或 <code>m1_watch.cmd</code>，避免两个流程同时重启设备；要手动跑，先在页面把自动守护关掉，或先在任务管理器结束 <code>m1_watch.py</code>/<code>m1_console.py</code>。</li>
+          <li>设备日志/证据与报告都在 <code>D:\AI_Workspace\飞猫m1\artifacts\</code>：<code>SOLVED_8090_FACTORY_BYPASS.md</code>（技术报告）、<code>破解历程_大白话.md</code>（本页面历程的文字版）、<code>m1_soak.csv</code>（稳定性记录）、<code>m1_enable_*.log</code>（每轮解锁日志）。</li>
+          <li>如果哪天想彻底回到没动过状态：机器正常重启就会回到原厂启动流程（只是解锁又没了）；或把 <code>AT*PROD=0</code> 发一下、或用 CH347 写回原始 8MB 备份（<code>m1_orig_backup_readonly.bin</code>）。</li>
+        </ul>
+
+        <h3>已测过的结论（2026-12-17 凌晨）</h3>
+        <ul>
+          <li>正常启动只发 <code>AT+CFUN=1</code>：IP <code>10.145.152.229</code> 约 20 秒被切。</li>
+          <li>工厂模式启动 → 运行期 <code>AT*PROD=0</code> → <code>AT+CFUN=1</code>：IP <code>10.156.79.139</code>/<code>10.194.144.134</code>/<code>10.114.138.253</code> 多轮稳定；PC 强制经 M1 访问百度 HTTP 200。</li>
+          <li>手机连 <code>Flymodem4676</code>：能上网；手机用 busybox nc 能连上 <code>192.168.0.1:8090</code>。</li>
+          <li>PC 关闭 Mihomo TUN 后：IPv6 自动走 M1；IPv4 默认仍走以太网（要改跃点数需管理员）。</li>
+          <li>本次连接截至交付前已连续在线 25+ 分钟；控制台已开始写 <code>m1_soak.csv</code>，可留作整夜观察。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    飞猫 M1 自愈控制台 · 本地运行（127.0.0.1:8799）· 数据只在本机与 M1 之间流转<br>
+    文件位置：D:\AI_Workspace\飞猫m1\scripts\m1_console.py / artifacts\m1_console.html
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  const API = (location.protocol === 'file:') ? 'http://127.0.0.1:8799' : '';
+  const $ = (id) => document.getElementById(id);
+  let state = null, job = null, pollTimer = null, statusTimer = null, backendDown = false, toastTimer = null;
+
+  const $all = (sel) => Array.from(document.querySelectorAll(sel));
+
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+  }
+  function tickClock(){
+    const d = new Date(); const p = (n)=>String(n).padStart(2,'0');
+    $('clock').textContent = d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  setInterval(tickClock, 1000); tickClock();
+
+  async function api(path, opts){
+    const r = await fetch(API + path, Object.assign({cache:'no-store'}, opts || {}));
+    let data = null;
+    try { data = await r.json(); } catch(e) {}
+    if(!r.ok){
+      const err = new Error((data && (data.error || data.message)) || ('HTTP '+r.status));
+      err.status = r.status; err.data = data; throw err;
+    }
+    return data;
+  }
+
+  function parseWebJSON(v){
+    if(v === null || v === undefined) return null;
+    if(typeof v === 'object') return v;
+    try { return JSON.parse(v); } catch(e) { return null; }
+  }
+  function flyText(v){
+    const j = parseWebJSON(v);
+    if(!j) return '—';
+    const d = j.data;
+    if(d === 0) return '非飞猫卡（0）';
+    if(d === 1) return '飞猫卡（1）';
+    if(d === 'error') return 'AT 失败（error）';
+    return String(d);
+  }
+  function opText(v){
+    const j = parseWebJSON(v);
+    if(!j) return '—';
+    const d = j.data;
+    if(d === '4' || d === 4) return '4（失败）';
+    return String(d);
+  }
+  function modeText(w){
+    if(!w || !w.sys_mode) return '—';
+    const m = w.sys_mode === '17' ? 'LTE' : ('mode '+w.sys_mode);
+    const link = w.wan_link_status || '';
+    const net = w.network_name || '';
+    return [net, m, link].filter(Boolean).join(' · ') || '—';
+  }
+  function setText(id, text){ const el = $(id); if(el) el.textContent = text; }
+  function setKind(kind){
+    const hero = $('hero'); hero.className = 'card hero k-' + (kind || 'gray');
+  }
+  function setBusyUI(busy){
+    $all('[data-act]').forEach(b => { b.disabled = !!busy; });
+    $('btn-watch').disabled = !!busy;
+    $('btn-refresh').disabled = false;
+    $('progress').classList.toggle('show', !!busy);
+  }
+  function renderBackendDown(){
+    backendDown = true;
+    $('backend-banner').classList.add('show');
+    $('state-label').textContent = '本地后台未启动';
+    $('state-badge').textContent = '后台离线'; $('state-badge').className = 'badge warn';
+    $('state-tip').textContent = '请双击桌面上的「启动飞猫M1控制台.cmd」启动后台；如果已开机自启，稍等几秒再点重试。';
+    $('state-sub').textContent = '本地后台地址：http://127.0.0.1:8799';
+    setKind('gray');
+    setBusyUI(false);
+  }
+  function render(s){
+    state = s;
+    backendDown = false;
+    $('backend-banner').classList.remove('show');
+    const kind = s.state_kind || 'gray';
+    setKind(kind);
+    setText('state-label', s.state_label || '未知状态');
+    setText('state-tip', s.state_tip || '');
+    const badgeCls = ({ok:'ok',warn:'warn',info:'info',busy:'busy'})[kind] || '';
+    const badge = $('state-badge'); badge.textContent = ({active:'已解锁',inactive:'需修复',booting:'启动中',guard_cut:'被切网',factory_boot:'待收尾',radio_no_ip:'等 IP',offline:'离线',busy:'忙碌中',unknown:'未知'})[s.state] || s.state; badge.className = 'badge ' + badgeCls;
+    const w = s.web || {};
+    const atPortTxt = (s.at_port === true) ? '通' : (s.at_port === false ? '不通' : '按需连接');
+    setText('state-sub', `上次刷新 ${s.time || '—'} · Web ${s.web_ok ? '通' : '不通'} · 8090 ${atPortTxt}` + (s.busy ? ' · 正在执行任务…' : ''));
+    // stats
+    setText('st-run', (w.run_hours !== undefined && w.run_hours !== '') ? `${w.run_hours||0} 小时 ${w.run_minutes||0} 分 ${w.run_seconds||0} 秒` : ((w.run_minutes !== undefined && w.run_minutes !== '') ? `${w.run_minutes||0} 分 ${w.run_seconds||0} 秒` : '—'));
+    setText('st-run-hint', (w.version_num ? ('固件：' + w.version_num) : '运行时长来自 M1 Web') + ' · 自本次启动');
+    setText('st-net', modeText(w));
+    setText('st-net-hint', w.lte_band ? `频段 B${w.lte_band} · 信号 ${w.lte_rsrp || '—'}` : '网络状态');
+    setText('st-ip', w.ipv4 || '—');
+    setText('st-ip-hint', s.state === 'active' ? '自备卡已拨号成功' : '尚未拿到 IP');
+    const at = `*PROD=${s.prod===null||s.prod===undefined?'—':s.prod} / +CFUN=${s.cfun===null||s.cfun===undefined?'—':s.cfun}`;
+    setText('st-at', at);
+    setText('st-at-hint', s.reachable ? ('TCP 8090 网络 AT · ' + (s.at_time ? ('最近读取 ' + s.at_time) : '修复时自动读取')) : '8090 连接不上');
+    setText('st-card', flyText(w.fly));
+    setText('st-card-hint', (w.fly && String(w.fly).indexOf('error') >= 0) ? '射频被切时常见' : '飞猫卡类型检查结果');
+    setText('st-op', opText(w.op));
+    setText('st-op-hint', '1,2,3 = 支持三网');
+    setText('st-signal', w.lte_rsrp || '—');
+    setText('st-signal-hint', w.rssi ? ('rssi ' + w.rssi) : '');
+    setText('st-watch', s.auto_watch ? '运行中' : '已暂停');
+    setText('st-watch-hint', s.auto_watch ? '掉线会自动修复' : '仅手动修复');
+    $('btn-watch').textContent = s.auto_watch ? '🛡️ 自动守护：运行中（点击暂停）' : '⏸️ 自动守护：已暂停（点击开启）';
+    const j = s.job || null;
+    const busy = !!s.busy || (j && j.running);
+    setBusyUI(busy);
+    if(j && (j.running || (j.lines && j.lines.length))) { job = j; renderJob(j); }
+  }
+  function renderJob(j){
+    job = j;
+    if(!j) return;
+    const lines = j.lines || [];
+    const log = $('log');
+    log.textContent = lines.length ? lines.join('\n') : '（还没有日志）';
+    log.scrollTop = log.scrollHeight;
+    $('job-title').textContent = j.title || '暂无操作';
+    const st = $('job-state');
+    if(j.running){ st.textContent = '运行中…'; st.className = 'badge busy'; }
+    else if(j.rc === 0){ st.textContent = '成功 ✓'; st.className = 'badge ok'; }
+    else if(j.rc === null || j.rc === undefined){ st.textContent = '空闲'; st.className = 'badge'; }
+    else { st.textContent = '失败 rc=' + j.rc; st.className = 'badge warn'; }
+  }
+  async function refreshStatus(){
+    try{
+      const s = await api('/api/status');
+      render(s);
+      if(s.job && s.job.running && !pollTimer) startPoll();
+    }catch(e){
+      renderBackendDown();
+    }
+  }
+  function startPoll(){
+    if(pollTimer) return;
+    pollTimer = setInterval(async()=>{
+      try{
+        const j = await api('/api/job');
+        renderJob(j);
+        if(!j.running){
+          clearInterval(pollTimer); pollTimer = null;
+          if(j.rc === 0) toast('操作完成 ✓');
+          else if(j.rc !== null && j.rc !== undefined) toast('操作结束，但返回失败（rc=' + j.rc + '），看日志');
+          await refreshStatus();
+        }
+      }catch(e){ /* backend temporarily busy */ }
+    }, 700);
+  }
+  async function doAction(action){
+    if(job && job.running) return;
+    try{
+      const r = await api('/api/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action})});
+      if(r.job){ renderJob(r.job); setBusyUI(true); startPoll(); }
+    }catch(e){
+      if(e.status === 409){ toast(e.message || '已有操作在进行'); startPoll(); return; }
+      toast('启动失败：' + e.message);
+    }
+  }
+  $all('[data-act]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const act = btn.dataset.act; const conf = btn.dataset.confirm || '';
+      if(conf && !confirm('飞猫 M1\n\n' + conf)) return;
+      await doAction(act);
+    });
+  });
+  $('btn-refresh').addEventListener('click', async ()=>{ await refreshStatus(); toast('已刷新'); });
+  $('btn-retry').addEventListener('click', async ()=>{ await refreshStatus(); });
+  $('btn-watch').addEventListener('click', async ()=>{
+    if(!state) return;
+    const act = state.auto_watch ? 'watch_off' : 'watch_on';
+    try{
+      await api('/api/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({action:act})});
+      toast(act === 'watch_on' ? '自动守护已开启' : '自动守护已暂停');
+      await refreshStatus();
+    }catch(e){ toast('切换失败：' + e.message); }
+  });
+  $all('.tab').forEach(t => t.addEventListener('click', ()=>{
+    $all('.tab').forEach(x => x.classList.remove('active')); t.classList.add('active');
+    $all('.tab-panel').forEach(p => p.classList.remove('active'));
+    const el = $('tab-' + t.dataset.tab); if(el) el.classList.add('active');
+  }));
+
+  async function init(){
+    await refreshStatus();
+    try{
+      const j = await api('/api/job'); job = j;
+      if(j && (j.running || (j.lines && j.lines.length))) renderJob(j);
+      if(j && j.running) startPoll();
+    }catch(e){}
+    statusTimer = setInterval(refreshStatus, 5000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
